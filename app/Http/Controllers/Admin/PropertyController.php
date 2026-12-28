@@ -215,7 +215,7 @@ class PropertyController extends Controller
             $ext = "webp";
             $convertImage = \Image::make($image->getRealPath())->resize(650, 960)->encode($ext,100);
             $originalImageName = uniqid().'.'.$ext;
-            \Storage::put('public/upload/property_image/main_image/'.$originalImageName, $convertImage);
+            \Storage::disk('s3')->put('upload/property_image/main_image/'.$originalImageName, $convertImage);
         endif;
         if($request->input('property_id') !=null):
             $property = Property::where('id',$request->input('property_id'))->update([
@@ -400,7 +400,7 @@ class PropertyController extends Controller
                     $ext = "webp";
                     $convertImage = \Image::make($image->getRealPath())->resize(1000, 720)->encode($ext,100);
                     $originalImageName = uniqid().'.'.$ext;
-                    \Storage::put('public/upload/property_image/gallery_image/'.$request->input("property_id").'/'.$originalImageName, $convertImage);
+                    \Storage::disk('s3')->put('upload/property_image/gallery_image/'.$request->input("property_id").'/'.$originalImageName, $convertImage);
                     $propertyGalleryImage = PropertyGalleryImage::create([
                         "property_id"=>$request->input("property_id"),
                         "image_name"=>$originalImageName
@@ -415,10 +415,8 @@ class PropertyController extends Controller
 
     public function deleteGalleryImage(Request $request){
         $galleryImage = PropertyGalleryImage::findOrFail($request->input('id'));
-        $path = 'public/upload/property_image/gallery_image/'.$galleryImage->property_id.'/'.$galleryImage->image_name;
-        if(Storage::exists($path)):
-            Storage::delete($path);
-        endif;
+        $path = 'upload/property_image/gallery_image/'.$galleryImage->property_id.'/'.$galleryImage->image_name;
+        Storage::disk('s3')->delete($path);
         $deleted = $galleryImage->delete();
         if($deleted):
             return response()->json([

@@ -45,7 +45,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <div class='input-group input-group4 date' >
-                                                <input type='date' class="form-control" value="Check In"
+                                                <input type='date' class="form-control"
                                                     title="Check In" />
                                                 <span class="tooltip">Check In <sup>*</sup></span>
                                                 <i class="flaticon-calendar"></i>
@@ -55,7 +55,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group form-icon">
                                             <div class='input-group input-group4 date' >
-                                                <input type='date' class="form-control" value="Check Out"
+                                                <input type='date' class="form-control"
                                                     title="Check Out" />
                                                 <span class="tooltip">Check Out <sup>*</sup></span>
                                                 <i class="flaticon-calendar"></i>

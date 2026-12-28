@@ -281,7 +281,7 @@ class PropertyController extends Controller
             // Send email to property owner
             if ($ownerEmail) {
                 Mail::to($ownerEmail)->send(new PropertyInquiry($inquiryData));
-                Mail::to('varunchanana1788@gmail.com')->send(new PropertyInquiry($inquiryData));
+                Mail::to(['varunchanana1788@gmail.com','rick@rentforvacations.com'])->send(new PropertyInquiry($inquiryData));
             }
 
             // Send confirmation email to traveller

@@ -21,7 +21,7 @@
                     <div class="col-md-10">
                         <h1>Oceanfront Luxury Villa, Recently Renovated! Family/Couple getaway</h1>
                         <p>Cancun, Quintana Roo, Mexico</p>
-                    </div>                            
+                    </div>
                 </div>
             </div> --}}
             <div class="property-mainsection">
@@ -40,7 +40,7 @@
                                             <label for="property_name">Property Name</label>
                                             <input type="text" placeholder="Property Name" name="property_name" id="property_name" class="form-control" value="{{ $properties->property_name??"" }}">
                                             <span class="property_name-error text-danger"></span>
-                                        </div>                       
+                                        </div>
                                         <div class="col-md-6">
                                             <label for="property_suitablity">Property Suitablity</label>
                                             <select name="property_suitablity[]" id="property_suitablity" class="form-control chosen-select" multiple data-placeholder="Suitablity">
@@ -51,7 +51,7 @@
                                                     endif;
                                                  @endphp
                                                 @foreach ($properties_suitablities as $suitablity)
-                                                    <option value="{{ $suitablity->id }}" @if(!empty($properties)) @selected(in_array($suitablity->id,$suitablityId)) @endif>{{ $suitablity->name }}</option>
+                                                    <option value="{{ $suitablity->id }}" @if(!empty($properties) && !empty($suitablityId)) @selected(in_array($suitablity->id,$suitablityId)) @endif>{{ $suitablity->name }}</option>
                                                 @endforeach
                                             </select>
                                             <span class="property_suitablity-error text-danger"></span>
@@ -63,12 +63,12 @@
                                             @endif
                                             <input type="file" name="property_photo" id="property_photo" class="form-control">
                                             <span class="property_photo-error text-danger"></span>
-                                        </div> 
+                                        </div>
                                         <div class="col-md-6">
                                             <label for="square_feet">Square Feet</label>
                                             <input type="text" name="square_feet" id="square_feet" class="form-control" placeholder="Square Feet" onkeyup="this.value=this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')" value="{{ $properties->square_feet??"" }}">
                                             <span class="square_feet-error text-danger"></span>
-                                        </div> 
+                                        </div>
                                         <div class="col-md-6">
                                             <label for="property_type">Property Type</label>
                                             <select name="property_type" id="property_type" class="form-control">
@@ -76,11 +76,11 @@
                                                 @foreach ($properties_type as $propertyType)
                                                     <option value="{{ $propertyType->id }}" @if (!empty($properties))
                                                         @selected($properties->property_types_id== $propertyType->id)
-                                                    @endif>{{ $propertyType->name }}</option>    
+                                                    @endif>{{ $propertyType->name }}</option>
                                                 @endforeach
                                             </select>
                                             <span class="property_type-error text-danger"></span>
-                                        </div>                     
+                                        </div>
                                         <div class="col-md-6">
                                             <label for="bedrooms">Bedrooms</label>
                                             <select name="bedrooms" id="bedrooms" class="form-control">
@@ -196,7 +196,7 @@
                                                     <option value="{{ $region->id }}" @if(!empty($properties)) @selected($properties->region_id==  $region->id) @endif>{{ ucfirst( $region->name) }}</option>
                                                     @endforeach
                                                 @endif
-                                            </select> 
+                                            </select>
                                             <span class="region_name-error text-danger"></span>
                                         </div>
                                         <div class="col-md-6">
@@ -219,7 +219,7 @@
                                                     @foreach ($subCities as $subCity)
                                                         <option value="{{ $subCity->id }}" @if(!empty($properties)) @selected($properties->sub_city_id== $subCity->id) @endif>{{ ucfirst($subCity->name) }}</option>
                                                     @endforeach
-                                                    
+
                                                 @endif
                                             </select>
                                         </div>

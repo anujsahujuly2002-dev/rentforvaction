@@ -105,9 +105,78 @@
         border-radius: 20px;
         border-top: 2px solid #fefefe;
     }
+
+    /* External booking card (replaces Rates + Availability) */
+    .ext-booking {
+        background: #113D48;
+        color: #fefefe;
+        border-radius: 14px;
+        padding: 32px;
+    }
+    .ext-booking p {
+        color: #d5e2e5;
+        font-size: 16px;
+        line-height: 1.6;
+        margin: 0 0 22px;
+        max-width: 560px;
+    }
+    .ext-booking .ext-booking-title {
+        color: #fefefe;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.3;
+        margin: 0 0 10px;
+    }
+    .ext-booking .ext-booking-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #fefefe;
+        color: #113D48;
+        font-weight: 700;
+        padding: 14px 26px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background 0.15s ease;
+    }
+    .ext-booking .ext-booking-btn:hover {
+        background: #d5e2e5;
+        color: #113D48;
+    }
+    .ext-booking .ext-booking-btn:focus-visible {
+        outline: 3px solid #f39c12;
+        outline-offset: 3px;
+    }
+    .ext-booking .ext-booking-note {
+        display: block;
+        color: #d5e2e5;
+        font-size: 13px;
+        margin-top: 12px;
+    }
+    @media (max-width: 576px) {
+        .ext-booking { padding: 24px 18px; }
+        .ext-booking .ext-booking-btn { width: 100%; }
+    }
 </style>
 @endsection
 @section('content')
+@php
+    // Listings that show an external booking card instead of Rates + Availability.
+    // Add one row per property. Leave url empty to use the listing's own
+    // "personal website link".
+    $externalBookings = [
+        ['property_id' => 24337, 'url' => 'https://book.hostfully.com/robert-madson/property-details/df78b1d0-8563-4fef-96f0-5b9ef101cbd2/100%20Yards%20to%20Beach!%20Fire%20Pit,%203%20Decks,%20Dogs%20OK!'],
+    ];
+
+    $externalBooking = collect($externalBookings)->firstWhere('property_id', $propertyDetail->id);
+    $isExternalBooking = $externalBooking !== null;
+    $hasCoordinates = is_numeric($propertyDetail->latitude) && is_numeric($propertyDetail->longitude);
+    $externalBookingUrl = $isExternalBooking ? trim($externalBooking['url'] ?: ($propertyDetail->personal_website_link ?? '')): '';
+    if ($externalBookingUrl !== '' && !preg_match('#^https?://#i', $externalBookingUrl)) {
+        $externalBookingUrl = 'https://' . $externalBookingUrl;
+    }
+@endphp
 <section class="area-searching destination-search">
     <div class="container">
         <div class="row">
@@ -213,8 +282,12 @@
                             <ul class="stiky-menu hidden-sm">
                                 <li><a href="#overview" data-target="overview">Overview</a></li>
                                 <li><a href="#amenity" data-target="amenity">Amenities</a></li>
+                                @if($isExternalBooking)
+                                <li><a href="#rate" data-target="rate">Rates &amp; Availability</a></li>
+                                @else
                                 <li><a href="#rate" data-target="rate">Rates</a></li>
                                 <li><a href="#availability" data-target="availability">Availability</a></li>
+                                @endif
                                 <li><a href="#location" data-target="location">Location</a></li>
                                 <li><a href="#reviews" data-target="reviews">Reviews</a></li>
                                 <li><a href="#owner" data-target="owner">Owner Info</a></li>
@@ -268,6 +341,25 @@
                             @endforeach
                         </div>
                     </div>
+                    @if($isExternalBooking)
+                    <div class="col-sm-12 col-md-12 col-lg-12">
+                        <div class="section-break topicheading" id="rate">
+                            <div class="ext-booking">
+                                @if($externalBookingUrl !== '')
+                                    <div class="ext-booking-title">Check Rates and Availability</div>
+                                    <p>Current prices and the booking calendar for this property are on the booking website. Choose your dates there to see the total for your stay.</p>
+                                    <a href="{{ $externalBookingUrl }}" target="_blank" rel="noopener noreferrer" class="ext-booking-btn">
+                                        Check rates &amp; availability <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                    </a>
+                                    <span class="ext-booking-note">Opens in a new tab</span>
+                                @else
+                                    <div class="ext-booking-title">Ask for rates and open dates</div>
+                                    <p>Send your dates using the inquiry form on this page to get pricing and availability for this property.</p>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    @else
                     <div class="col-sm-12 col-md-12 col-lg-12">
                         <div class="section-break topicheading" id="rate">
                             <h2>Rates</h2>
@@ -287,7 +379,7 @@
                                         @foreach ($propertyDetail->propertyRates as $propertyRates)
                                         <tr>
                                             <td><b class="font-600">{{ $propertyRates->session_name }}</b> <br> {{ \Carbon\Carbon::parse($propertyRates->start_date)->format('F jS Y') }} - {{ \Carbon\Carbon::parse($propertyRates->end_date)->format('F jS Y') }}</td>
-                                            <td> ${{ $propertyRates->nightly_rate }} </td>
+                                            <td> @if($propertyRates->nightly_rate !=null) ${{ $propertyRates->nightly_rate }} @else - @endif </td>
                                             <td> @if($propertyRates->weekly_rate !=null) ${{ $propertyRates->weekly_rate  }} @else - @endif </td>
                                             <td> @if($propertyRates->weekend_rate !=null) ${{ $propertyRates->weekend_rate  }} @else - @endif </td>
                                             <td> @if($propertyRates->monthly_rate !=null) ${{ $propertyRates->monthly_rate  }} @else - @endif </td>
@@ -391,10 +483,11 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     <div class="col-sm-12 col-md-12 col-lg-12">
                         <div class="section-break topicheading" id="location">
                             <h2>Google Location</h2>
-                           @if($propertyDetail->address !=null || $propertyDetail->latitude !=null ||$propertyDetail->longitude !=null)
+                           @if($hasCoordinates)
                                 <div id="maps" style="width: 100%;height:600px"></div>
                             @elseif($propertyDetail->iframe_link !=null )
                                 <iframe src="{{ $propertyDetail->iframe_link }}" width="100%" height="300" frameborder="0" allowfullscreen="" aria-hidden="false" tabindex="0" style="border: 0px;"></iframe>
@@ -572,9 +665,6 @@
 @endsection
 @push('js')
 <script src="https://cdn.jsdelivr.net/npm/lightgallery@2.7.1/lightgallery.min.js"></script>
-<script defer
-    src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_KEY') }}&callback=initMap">
-</script>
 <script>
     function setVisibility(id) {
         if (document.getElementById('bt1').value == 'Show Less') {
@@ -585,33 +675,31 @@
             document.getElementById(id).style.display = 'inline';
         }
     }
-    try {
-
-        function initMap() {
-            let latitude = {{$propertyDetail->latitude}};
-            let longitude = {{$propertyDetail->longitude}};
-            let position = {
-                lat: latitude,
-                lng: longitude
-            };
-            console.log(position);
-            var options = {
-                center: position,
-                zoom: 10,
-            };
-            map = new google.maps.Map(document.getElementById("maps"), options);
-            // Marker
-            marker = new google.maps.Marker({
-                position: position,
-                map: map,
-                title: "{{ $propertyDetail->address }}",
-            });
-        }
-
-    } catch (error) {
-        console.log(error.message)
+</script>
+@if($hasCoordinates)
+<script>
+    function initMap() {
+        const position = {
+            lat: {{ (float) $propertyDetail->latitude }},
+            lng: {{ (float) $propertyDetail->longitude }}
+        };
+        const map = new google.maps.Map(document.getElementById("maps"), {
+            center: position,
+            zoom: 10,
+            {{-- shortcut: DEMO_MAP_ID is Google's test map ID, set GOOGLE_MAPS_MAP_ID before going live --}}
+            mapId: @json(env('GOOGLE_MAPS_MAP_ID', 'DEMO_MAP_ID')),
+        });
+        new google.maps.marker.AdvancedMarkerElement({
+            position: position,
+            map: map,
+            title: @json($propertyDetail->address),
+        });
     }
 </script>
+<script async
+    src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_KEY') }}&loading=async&libraries=marker&callback=initMap">
+</script>
+@endif
 <script>
     $(function() {
         $('.main-slider').slick({
@@ -655,7 +743,7 @@
 
         // LightGallery on Main Slider
         lightGallery(document.getElementById('lightgallery-main'), {
-            selector: 'div',
+            selector: '.slick-slide:not(.slick-cloned) [data-src], .slick-slide:not(.slick-cloned)[data-src]',
             zoom: true,
             hash: true,
             videojs: true,
@@ -737,6 +825,8 @@
     }
 
     function updateCalendars() {
+        // Calendars are not rendered for external booking listings
+        if (!document.getElementById('calendar1')) return;
         generateCalendar(0, "calendar1");
         generateCalendar(1, "calendar2");
     }

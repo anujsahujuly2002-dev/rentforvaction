@@ -293,7 +293,7 @@
     @endif
 @endpush
 @section('title')
-    {{ isset($property) ? 'Edit Property #' . $property->id : 'Property Create' }}
+    {{ isset($property) && !empty($property) ? 'Edit Property #' . $property->id : 'Property Create' }}
 @endsection
 @section('content')
     <!-- Content -->
@@ -302,7 +302,7 @@
         <div class="row">
             <div class="col-md-6">
                 <h4 class="fw-bold py-3 mb-4">
-                    @if(isset($property))
+                    @if(isset($property) && !empty($property))
                         Edit Property <span class="badge bg-label-secondary ms-1">#{{ $property->id }}</span>
                     @else
                         Property Create
@@ -384,7 +384,7 @@
                                         @if (!empty($properties_suitablities))
                                             @foreach ($properties_suitablities as $property_suitablity)
                                                 <option value="{{ $property_suitablity->id }}"
-                                                    @if (!empty($property)) @selected(in_array($property_suitablity->id, $suitablityId)) @endif>
+                                                    @if (!empty($property) && !empty($suitablityId)) @selected(in_array($property_suitablity->id, $suitablityId)) @endif>
                                                     {{ $property_suitablity->name }}</option>
                                             @endforeach
                                         @endif

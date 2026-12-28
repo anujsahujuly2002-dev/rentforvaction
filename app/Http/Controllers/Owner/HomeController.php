@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Models\UserInformation;
 use Auth;
@@ -91,12 +92,8 @@ class HomeController extends Controller
                 'msg'=>"Please select a photo before uploading."
             ]);
         endif;
-        $destinationPath = storage_path('app/public/upload/profile_image/');
-        if(!file_exists($destinationPath)):
-            mkdir($destinationPath, 0775, true);
-        endif;
         $profile_iamge = time().uniqid().".".$request->file('profile_image')->getClientOriginalExtension();
-        $request->file('profile_image')->move($destinationPath,$profile_iamge);
+        Storage::disk('s3')->putFileAs('upload/profile_image', $request->file('profile_image'), $profile_iamge);
         $userProfile = UserInformation::updateOrCreate(
             ['user_id'=>Auth()->user()->id],
             ['profile_pic'=>$profile_iamge]

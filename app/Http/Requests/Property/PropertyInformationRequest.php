@@ -25,7 +25,7 @@ class PropertyInformationRequest extends FormRequest
         if(Request::input('property_old_image') !='undefined'):
             $rule= [
                 'property_name'=>'required',
-                'property_suitablity'=>'required',
+                // 'property_suitablity'=>'required',
                 // 'property_main_image'=>'mimes:jpeg,jpg,png,gif,webp|max:8192',
                 // 'square_feet'=>'required',
                 'property_type'=>'required',
