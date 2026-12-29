@@ -113,13 +113,7 @@ $(".gallery_image").on('click',function(e){
             }
         },error(xhr,ajaxOptions,thrownError){
             hideLoader();
-            let error = xhr.responseJSON.errors;
-            if(xhr.status=="422"){
-                $(".all_rates_are_in").html("");
-                $(".all_rates_are_in").html(error.all_rates_are_in );
-            }else{
-                showToaster("bg-danger","top-0 end-0",xhr.responseJSON.message);
-            }
+            showToaster("bg-danger","top-0 end-0",xhr.responseJSON.message);
         }
     })
 });

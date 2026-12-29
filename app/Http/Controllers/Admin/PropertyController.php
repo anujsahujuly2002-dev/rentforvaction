@@ -213,7 +213,7 @@ class PropertyController extends Controller
             endif;
             $image = $request->file('property_main_image');
             $ext = "webp";
-            $convertImage = \Image::make($image->getRealPath())->resize(650, 960)->encode($ext,100);
+            $convertImage = Helper::readUploadedImage($image,'property_main_image')->resize(650, 960)->encode($ext,100);
             $originalImageName = uniqid().'.'.$ext;
             \Storage::disk('s3')->put('upload/property_image/main_image/'.$originalImageName, $convertImage);
         endif;
@@ -398,7 +398,7 @@ class PropertyController extends Controller
                 if($request->hasFile("files".$x)):
                     $image = $request->file('files'.$x);
                     $ext = "webp";
-                    $convertImage = \Image::make($image->getRealPath())->resize(1000, 720)->encode($ext,100);
+                    $convertImage = Helper::readUploadedImage($image,'files'.$x)->resize(1000, 720)->encode($ext,100);
                     $originalImageName = uniqid().'.'.$ext;
                     \Storage::disk('s3')->put('upload/property_image/gallery_image/'.$request->input("property_id").'/'.$originalImageName, $convertImage);
                     $propertyGalleryImage = PropertyGalleryImage::create([

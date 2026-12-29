@@ -63,7 +63,7 @@
                                     <div class="row ">
                                         <div class="col-md-12">
                                             <label for="property-gallery-image" class="form-label">Property Gallery Image</label>
-                                            <input type="file" class="form-control" id="property-gallery-image" placeholder="Name" name="property-gallery-image" accept="image/png, image/gif, image/jpeg , image/jpg" multiple accept="" onchange="image_select()"  />
+                                            <input type="file" class="form-control" id="property-gallery-image" placeholder="Name" name="property-gallery-image" accept="image/png, image/gif, image/jpeg , image/jpg, image/avif" multiple accept="" onchange="image_select()"  />
                                         </div>
                                         <div class="col-md-12">
                                             <div class="card-body d-flex flex-wrap justify-content-start" id="container">

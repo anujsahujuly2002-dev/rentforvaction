@@ -64,7 +64,7 @@ class PropertyController extends Controller
             endif;
             $image = $request->file('property_photo');
             $ext = "webp";
-            $convertImage = \Image::make($image->getRealPath())->resize(650, 960)->encode($ext,100);
+            $convertImage = Helper::readUploadedImage($image,'property_photo')->resize(650, 960)->encode($ext,100);
             $originalImageName = uniqid().'.'.$ext;
             \Storage::disk('s3')->put('upload/property_image/main_image/'.$originalImageName, $convertImage);
         endif;
@@ -314,7 +314,7 @@ class PropertyController extends Controller
                 if($request->hasFile("files".$x)):
                     $image = $request->file('files'.$x);
                     $ext = "webp";
-                    $convertImage = \Image::make($image->getRealPath())->resize(1000, 720)->encode($ext,100);
+                    $convertImage = Helper::readUploadedImage($image,'files'.$x)->resize(1000, 720)->encode($ext,100);
                     $originalImageName = uniqid().'.'.$ext;
                     Storage::disk('s3')->put('upload/property_image/gallery_image/'.$request->input("property_id").'/'.$originalImageName, $convertImage);
                     $propertyGalleryImage = PropertyGalleryImage::create([
@@ -755,6 +755,9 @@ class PropertyController extends Controller
                 'message'       => $request->message,
             ];
 
+            // Save before mailing so a mail failure cannot lose the inquiry.
+            Inquiry::create(array_merge($inquiryData, ['source' => 'owner']));
+
             $ownerEmail = $property->user->email ?? null;
 
             if ($ownerEmail) {
@@ -763,8 +766,6 @@ class PropertyController extends Controller
             }
 
             Mail::to($request->email)->send(new PropertyInquiryConfirmation($inquiryData));
-
-            Inquiry::create(array_merge($inquiryData, ['source' => 'owner']));
 
             return response()->json(['status' => 200, 'msg' => 'Enquiry sent successfully!']);
         } catch (\Exception $e) {

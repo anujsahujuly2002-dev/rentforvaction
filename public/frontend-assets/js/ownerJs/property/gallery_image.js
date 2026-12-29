@@ -131,10 +131,7 @@ galleryImage.onsubmit = async (e) => {
         }
         if (response.status == 422) {
             hideLoader();
-            $("span").text("");
-            for (let error in results.errors) {
-                $("." + error).text(results.errors[error]);
-            }
+            toastr.error(result.message);
         }
         if (result.status == 200) {
             toastr.success(result.msg);

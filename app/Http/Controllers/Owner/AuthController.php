@@ -10,6 +10,7 @@ use App\Models\UserInformation;
 use App\Mail\OwnerRegistration;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 
@@ -33,8 +34,13 @@ class AuthController extends Controller
                 'term_conditions' => $request->input('term_conditions') == 'on' ? "1" : "0",
             ]);
 
-            Mail::to($user->email)->send(new OwnerRegistration($user, $request->input('password')));
-            Mail::to('support@rentforvacations.com')->send(new OwnerRegistration($user, $request->input('password')));
+            // The account is already saved, so a mail failure must not fail the registration.
+            try {
+                Mail::to($user->email)->send(new OwnerRegistration($user, $request->input('password')));
+                Mail::to('support@rentforvacations.com')->send(new OwnerRegistration($user, $request->input('password')));
+            } catch (\Exception $e) {
+                Log::error('Owner registration email failed for user ' . $user->id . ': ' . $e->getMessage());
+            }
 
             return response()->json([
                 'status' => 200,

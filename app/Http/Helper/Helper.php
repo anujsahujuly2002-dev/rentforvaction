@@ -5,8 +5,28 @@ use App\Models\SubAmenities;
 use App\Models\ThirdLevelAmenities;
 use GuzzleHttp\Client;
 use App\Models\PropertyAmenites;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\UploadedFile;
+use Intervention\Image\Exception\NotReadableException;
 
 class Helper {
+
+    public static function readUploadedImage(UploadedFile $file, $field) {
+        try {
+            // Intervention v2's GD driver cannot decode AVIF, but PHP's GD can when built with it.
+            if ($file->getMimeType() === 'image/avif' && function_exists('imagecreatefromavif')) {
+                return \Image::make(@imagecreatefromavif($file->getRealPath()));
+            }
+            return \Image::make($file->getRealPath());
+        } catch (NotReadableException $e) {
+            $message = $file->getClientOriginalName().' could not be read. Please upload a JPG, PNG, GIF or WebP image.';
+            // Explicit JSON: the owner pages use fetch() without an Accept header, so a ValidationException would redirect.
+            throw new HttpResponseException(response()->json([
+                'message' => $message,
+                'errors' => [$field => [$message]],
+            ], 422));
+        }
+    }
 
     public static function  getICSDates($key, $subKey, $subValue, $icsDates) {
         if ($key != 0 && $subKey == 0) {

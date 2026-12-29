@@ -276,6 +276,9 @@ class PropertyController extends Controller
                 'message'       => $request->message,
             ];
 
+            // Save before mailing so a mail failure cannot lose the inquiry.
+            Inquiry::create(array_merge($inquiryData, ['source' => 'frontend']));
+
             $ownerEmail = $property->user->email ?? null;
 
             // Send email to property owner
@@ -286,8 +289,6 @@ class PropertyController extends Controller
 
             // Send confirmation email to traveller
             Mail::to($request->email)->send(new PropertyInquiryConfirmation($inquiryData));
-
-            Inquiry::create(array_merge($inquiryData, ['source' => 'frontend']));
 
             return response()->json(['status' => 'success', 'message' => 'Your inquiry has been sent successfully!']);
         } catch (\Exception $e) {
